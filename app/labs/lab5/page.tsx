@@ -1,4 +1,5 @@
 import Environment from "./Environment";
+import Calculator from "./Calculator";
 import HttpClient from "./HttpClient";
 import PathParameters from "./PathParameters";
 import QueryParameters from "./QueryParameters";
@@ -23,6 +24,8 @@ export default function Lab5() {
 
 
       <h2>Lab 5</h2>
+      <hr />
+      <Calculator/>
       <hr />
       <Environment/>
       <hr />
