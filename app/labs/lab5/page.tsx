@@ -1,4 +1,11 @@
 import Environment from "./Environment";
+import HttpClient from "./HttpClient";
+import PathParameters from "./PathParameters";
+import QueryParameters from "./QueryParameters";
+import WorkingWithRemoteArrays from "./WorkingWithRemoteArrays";
+import WorkingWithRemoteArraysAsync from "./WorkingWithRemoteArraysAsync";
+import WorkingWithRemoteObjects from "./WorkingWithRemoteObjects";
+import WorkingWithRemoteObjectsAsync from "./WorkingWithRemoteObjectsAsync";
 
 export default function Lab5() {
   return (
@@ -16,8 +23,23 @@ export default function Lab5() {
 
 
       <h2>Lab 5</h2>
-      
+      <hr />
       <Environment/>
+      <hr />
+      <PathParameters/>
+      <hr />
+      <QueryParameters/>
+      <hr />
+      <WorkingWithRemoteObjects/>
+      <hr />
+      <WorkingWithRemoteArrays/>
+      <hr />
+      <HttpClient/>
+      <hr />
+      <WorkingWithRemoteObjectsAsync/>
+      <hr />
+      <WorkingWithRemoteArraysAsync/>
+      <hr />
     </div>
   );
 }
