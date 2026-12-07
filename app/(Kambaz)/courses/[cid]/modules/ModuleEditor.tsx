@@ -1,13 +1,26 @@
+"use client";
+
 import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import { useParams } from "next/navigation";
 import { useModulesStore } from "../../../store/modulesStore";
+import * as client from "./client";
 
 export default function ModuleEditor() {
   const { cid } = useParams();
   const [show, setShow] = useState(false);
   const [moduleName, setModuleName] = useState("");
   const addModule = useModulesStore((state) => state.addModule);
+
+  async function onAddModule() {
+    const createdModule = await client.createModule(String(cid), {
+      name: moduleName,
+    });
+    addModule(createdModule);
+    setModuleName("");
+    setShow(false);
+  }
+
   return (
     <>
       <button
@@ -55,11 +68,7 @@ export default function ModuleEditor() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  addModule({ name: moduleName, course: String(cid) });
-                  setModuleName("");
-                  setShow(false);
-                }}
+                onClick={() => void onAddModule()}
                 className="rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
                 id="wd-add-module-submit"
               >
