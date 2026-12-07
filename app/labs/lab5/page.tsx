@@ -15,7 +15,7 @@ export default function Lab5() {
       <a id="wd-welcome-link" target="_blank" href="https://github.com/IbrahimAlmanea/webdev-server.git">
         https://github.com/IbrahimAlmanea/webdev-server.git
       </a>
-      <h3>Root URL of my deployed server</h3>
+      <h3>Root URL of my deployed server for a5</h3>
       <a id="wd-welcome-link" target="_blank" href="https://webdev-server-g62s.onrender.com">
         https://webdev-server-g62s.onrender.com
       </a>
