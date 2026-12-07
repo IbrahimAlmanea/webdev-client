@@ -1,11 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAccountContext, type User } from "../AccountContext";
+import { useAccountContext} from "../AccountContext";
+import * as client from "../client";
+
+
 export default function Profile() {
-const [profile, setProfile] = useState<User | null>(null);
+
   const { currentUser, setCurrentUser } = useAccountContext();
+  
   const router = useRouter();
+
   useEffect(() => {
     if (!currentUser) {
       router.push("/account/signin");
@@ -13,11 +18,24 @@ const [profile, setProfile] = useState<User | null>(null);
     }
     setProfile(currentUser);
   }, [currentUser, router]);
-  const signout = () => {
-    setCurrentUser(null);
+
+  const [profile, setProfile] = useState(currentUser);
+
+  const updateProfile = async () => {
+    if (!profile) return;
+    const user = await client.updateUser(profile);
+    setCurrentUser(user);
+    router.push("../dashboard")
+};
+
+  const signout = async () => {
+    const user = await client.signout();
+    if (!user) return;
     router.push("/account/signin");
   };
+
   if (!profile) return null;
+
   return (
     <div id="wd-profile-screen" className="max-w-sm">
       <h3 className="mb-3 text-2xl font-semibold">Profile</h3>
@@ -63,6 +81,11 @@ const [profile, setProfile] = useState<User | null>(null);
         <option value="FACULTY">Faculty</option>
         <option value="STUDENT">Student</option>
       </select>
+
+      <button className="mb-2 block w-full rounded-md bg-blue-700 px-3 py-2 text-center text-white no-underline"
+      type="button" onClick={updateProfile} id="wd-updateProfile-btn">
+        update Profile
+      </button>
 
       <button className="mb-2 block w-full rounded-md bg-red-700 px-3 py-2 text-center text-white no-underline"
       type="button" onClick={signout} id="wd-signout-btn">

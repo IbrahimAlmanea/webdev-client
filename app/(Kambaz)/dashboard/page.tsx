@@ -1,18 +1,61 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CourseCard from "./CourseCard";
-import {
-  emptyCourse,
-  useCoursesStore,
-  type Course,
-} from "../store/coursesStore";
+import { emptyCourse, useCoursesStore } from "../store/coursesStore";
+import * as client from "../courses/client";
+import { useAccountContext } from "../account/AccountContext";
+
+
+async function fetchCoursesForUser(userId: string | null) {
+  return userId ? client.findMyCourses() : client.fetchAllCourses();
+}
 
 export default function Dashboard() {
+  const { currentUser } = useAccountContext();
+  const userId = currentUser?._id ?? null;
+  const activeUserId = useRef(userId);
   const courses = useCoursesStore((state) => state.courses);
-  const addCourse = useCoursesStore((state) => state.addCourse);
-  const updateCourse = useCoursesStore((state) => state.updateCourse);
-  const [course, setCourse] = useState<Course>(emptyCourse);
+  const setCourses = useCoursesStore((state) => state.setCourses);
+  const [course, setCourse] = useState(emptyCourse);
+
+  useEffect(() => {
+    activeUserId.current = userId;
+    let cancelled = false;
+    setCourses([]);
+    void fetchCoursesForUser(userId).then((loadedCourses) => {
+      if (!cancelled && activeUserId.current === userId) {
+        setCourses(loadedCourses);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, setCourses]);
+
+  const loadCourses = async () => {
+    const requestedUserId = activeUserId.current;
+    const loadedCourses = await fetchCoursesForUser(requestedUserId);
+    if (activeUserId.current === requestedUserId) {
+      setCourses(loadedCourses);
+    }
+  };
+
+  const onAddCourse = async () => {
+    await client.createCourse(course);
+    await loadCourses();
+  };
+
+  const onDeleteCourse = async (courseId: string) => {
+    await client.deleteCourse(courseId);
+    await loadCourses();
+  };
+
+  const onUpdateCourse = async () => {
+    await client.updateCourse(course);
+    await loadCourses();
+  };
 
   return (
     <div id="wd-dashboard">
@@ -24,7 +67,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
           id="wd-add-new-course-click"
-          onClick={() => addCourse(course)}
+          onClick={() => onAddCourse()}
         >
           Add
         </button>
@@ -32,7 +75,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
           id="wd-update-course-click"
-          onClick={() => updateCourse(course)}
+          onClick={() => onUpdateCourse()}
         >
           Update
         </button>
@@ -77,6 +120,7 @@ export default function Dashboard() {
             key={c._id}
             course={c}
             onEdit={() => setCourse(c)}
+            onDelete={() => void onDeleteCourse(c._id)}
           />
         ))}
       </div>

@@ -42,16 +42,5 @@
     "credits": 4,
     "description": "this course is my course. I created this course as per the On Your Own instructions. I hope this is to your satesfaction. Sorry about the sbelling but i couldn't be bothered. :)",
     "image": "/images/Badayea.jpg"
-  },
-  {
-    "_id": "RS105",
-    "name": "Organic Chemistry",
-    "number": "RS4580",
-    "startDate": "2023-01-10",
-    "endDate": "2023-05-15",
-    "department": "D123",
-    "credits": 4,
-    "description": "An introduction to organic molecules, reactions, and their applications.",
-    "image": "/images/teslabot.jpg"
   }
 ]
