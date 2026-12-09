@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 type Todo = {
   _id: string;
   title: string;
-  done: boolean;
+  description?: string;
+  completed?: boolean;
 };
 
 const TODOS_API = `${process.env.NEXT_PUBLIC_HTTP_SERVER}/lab6/todos`;
@@ -28,7 +29,7 @@ export default function Todos() {
   }, []);
 
   async function createTodo() {
-    await axios.post<Todo>(TODOS_API, { title, done: false });
+    await axios.post<Todo>(TODOS_API, { title, description: "", completed: false });
     await loadTodos();
   }
 
@@ -100,13 +101,13 @@ export default function Todos() {
             <input
               type="checkbox"
               aria-label={`Mark ${todo.title} completed`}
-              checked={todo.done}
+              checked={todo.completed}
               onChange={(event) =>
-                void updateTodo({ ...todo, done: event.target.checked })
+                void updateTodo({ ...todo, completed : event.target.checked })
               }
             />
             <span>
-              {todo.done ? <s>{todo.title}</s> : todo.title}
+              {todo.completed ? <s>{todo.title}</s> : todo.title}
             </span>
             <button
               type="button"
