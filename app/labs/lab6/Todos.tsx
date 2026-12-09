@@ -4,7 +4,7 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 
 type Todo = {
-  _id: number;
+  _id: string;
   title: string;
   done: boolean;
 };
@@ -48,7 +48,7 @@ export default function Todos() {
     }
   }
 
-  async function findTodoById(id: number) {
+  async function findTodoById(id: string) {
     const { data } = await axios.get<Todo>(`${TODOS_API}/${id}`);
     setSelectedTodo(data);
   }
