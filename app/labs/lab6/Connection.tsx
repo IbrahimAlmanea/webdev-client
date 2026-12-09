@@ -9,7 +9,7 @@ export default function Connection() {
   const [status, setStatus] = useState(null);
 
   const readConnectionStatus = async () => {
-    const response = await axios.get(`${HTTP_SERVER}/lab6/connection`);
+    const response = await axios.get(`${HTTP_SERVER}/lab6/status`);
     if (!response.data) setStatus(null);
     setStatus(response.data);
   };
