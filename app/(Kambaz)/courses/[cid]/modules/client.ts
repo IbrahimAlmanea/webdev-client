@@ -3,6 +3,7 @@ import type { CourseModule } from "../../../store/modulesStore";
 
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 const COURSES_API = `${HTTP_SERVER}/api/courses`;
+const MODULES_API = `${HTTP_SERVER}/api/modules`;
 
 
 export const findModulesForCourse = async (courseId: string) => {
@@ -10,20 +11,28 @@ export const findModulesForCourse = async (courseId: string) => {
   return data;
 };
 
-export const createModule = async (
-  courseId: string,
-  module: Partial<CourseModule>,
+export const createModuleForCourse = async (
+    courseId: string,
+    module: unknown,
 ) => {
-  const { data } = await axios.post(`${COURSES_API}/${courseId}/modules`, module);
+  const response = await axios.post(
+      `${COURSES_API}/${courseId}/modules`,
+      module,
+  );
+  return response.data;
+};
+
+export const updateModule = async (
+    module: { _id: string },
+) => {
+  const { data } = await axios.put(
+      `${MODULES_API}/${module._id}`,
+      module,
+  );
   return data;
 };
 
-export const updateModule = async (module: CourseModule) => {
-  const { data } = await axios.put(`${COURSES_API}/${module.course}/modules/${module._id}`, module);
-  return data;
-};
-
-export const deleteModule = async (module: CourseModule) => {
-  const { data } = await axios.delete(`${COURSES_API}/${module.course}/modules/${module._id}`);
-  return data;
+export const deleteModule = async (moduleId: string) => {
+  const response = await axios.delete(`${MODULES_API}/${moduleId}`);
+  return response.data;
 };

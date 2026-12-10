@@ -14,10 +14,10 @@ export default function ModuleControlButtons({
   const deleteModule = useModulesStore((state) => state.deleteModule);
   const editModule = useModulesStore((state) => state.editModule);
 
-  async function onDeleteModule() {
-    await client.deleteModule(module);
-    deleteModule(module._id);
-  }
+    const onDeleteModule = async (moduleId: string) => {
+        await client.deleteModule(moduleId);
+        deleteModule(moduleId);
+    };
 
   return (
     <div className="flex items-center gap-2">
@@ -28,7 +28,7 @@ export default function ModuleControlButtons({
       />
       <FaTrash
         className="cursor-pointer text-red-600"
-        onClick={() => void onDeleteModule()}
+        onClick={() => void onDeleteModule(module._id)}
         title="Delete module"
       />
       <FaCheckCircle className="text-green-600" />

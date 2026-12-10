@@ -13,7 +13,8 @@ export default function ModuleEditor() {
   const addModule = useModulesStore((state) => state.addModule);
 
   async function onAddModule() {
-    const createdModule = await client.createModule(String(cid), {
+    const courseId = String(cid);
+    const createdModule = await client.createModuleForCourse(courseId, {
       name: moduleName,
     });
     addModule(createdModule);

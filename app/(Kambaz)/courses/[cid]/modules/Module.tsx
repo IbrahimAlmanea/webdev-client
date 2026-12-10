@@ -16,6 +16,12 @@ export default function Module({
   const updateModule = useModulesStore((state) => state.updateModule);
   const editModule = useModulesStore((state) => state.editModule);
 
+  const onUpdateModule = async (module: CourseModule, newName: string) => {
+    const moduleWithNewName = {...module, name: newName,};
+    const saved = await client.updateModule(moduleWithNewName);
+    updateModule(saved);
+  };
+
   return (
     <li className="wd-module mb-5 overflow-hidden border border-neutral-400 p-0 text-xl">
       <div className="wd-title flex items-center justify-between bg-neutral-200 p-3 ps-2">
@@ -24,11 +30,8 @@ export default function Module({
             onSubmit={async (event) => {
               event.preventDefault();
               const formData = new FormData(event.currentTarget);
-              const savedModule = await client.updateModule({
-                ...module,
-                name: String(formData.get("name") ?? ""),
-              });
-              updateModule(savedModule);
+              const savedModule = await onUpdateModule(
+                  module, String(formData.get("name") ?? ""));
             }}
             className="flex flex-1 items-center gap-2"
           >

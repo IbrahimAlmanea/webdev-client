@@ -9,26 +9,36 @@ import Module from "./Module";
 import ModulesControls from "./ModulesControls";
 
 export default function Modules() {
+
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const allModules = useModulesStore((state) => state.modules);
   const setModules = useModulesStore((state) => state.setModules);
   const modules = allModules.filter((module) => module.course === courseId);
+  const addModule = useModulesStore((state) => state.addModule);
 
+
+  // useEffect(() => {
+  //   if (!courseId) {
+  //     return;
+  //   }
+  //   let cancelled = false;
+  //   void client.findModulesForCourse(courseId).then((loadedModules) => {
+  //     if (!cancelled) {
+  //       setModules(loadedModules);
+  //     }
+  //   });
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, [courseId, setModules]);
+
+  const load = async () => {
+    setModules(await client.findModulesForCourse(courseId));
+  };
   useEffect(() => {
-    if (!courseId) {
-      return;
-    }
-    let cancelled = false;
-    void client.findModulesForCourse(courseId).then((loadedModules) => {
-      if (!cancelled) {
-        setModules(loadedModules);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [courseId, setModules]);
+    load();
+  }, [courseId]);
 
   return (
     <div>
