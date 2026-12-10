@@ -12,50 +12,64 @@ async function fetchCoursesForUser(userId: string | null) {
 }
 
 export default function Dashboard() {
+
   const { currentUser } = useAccountContext();
   const userId = currentUser?._id ?? null;
   const activeUserId = useRef(userId);
+
   const courses = useCoursesStore((state) => state.courses);
   const setCourses = useCoursesStore((state) => state.setCourses);
   const [course, setCourse] = useState(emptyCourse);
+  const addCourse = useCoursesStore((state) => state.addCourse);
+  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
+  const updateCourse = useCoursesStore((state) => state.updateCourse);
 
-  useEffect(() => {
-    activeUserId.current = userId;
-    let cancelled = false;
-    setCourses([]);
-    void fetchCoursesForUser(userId).then((loadedCourses) => {
-      if (!cancelled && activeUserId.current === userId) {
-        setCourses(loadedCourses);
-      }
-    });
 
-    return () => {
-      cancelled = true;
+    const load = async () => {
+        setCourses(await client.fetchAllCourses());
     };
-  }, [userId, setCourses]);
 
-  const loadCourses = async () => {
-    const requestedUserId = activeUserId.current;
-    const loadedCourses = await fetchCoursesForUser(requestedUserId);
-    if (activeUserId.current === requestedUserId) {
-      setCourses(loadedCourses);
-    }
-  };
+    useEffect(() => {
+        load();
+    }, []);
 
-  const onAddCourse = async () => {
-    await client.createCourse(course);
-    await loadCourses();
-  };
+  // useEffect(() => {
+  //   activeUserId.current = userId;
+  //   let cancelled = false;
+  //   setCourses([]);
+  //   void fetchCoursesForUser(userId).then((loadedCourses) => {
+  //     if (!cancelled && activeUserId.current === userId) {
+  //       setCourses(loadedCourses);
+  //     }
+  //   });
+  //
+  //   return () => {
+  //     cancelled = true;
+  //   };
+  // }, [userId, setCourses]);
+  //
+  // const loadCourses = async () => {
+  //   const requestedUserId = activeUserId.current;
+  //   const loadedCourses = await fetchCoursesForUser(requestedUserId);
+  //   if (activeUserId.current === requestedUserId) {
+  //     setCourses(loadedCourses);
+  //   }
+  // };
 
-  const onDeleteCourse = async (courseId: string) => {
-    await client.deleteCourse(courseId);
-    await loadCourses();
-  };
+    const onAddCourse = async () => {
+        const newCourse = await client.createCourse(course);
+        addCourse(newCourse);
+    };
 
-  const onUpdateCourse = async () => {
-    await client.updateCourse(course);
-    await loadCourses();
-  };
+    const onDeleteCourse = async (courseId: string) => {
+        await client.deleteCourse(courseId);
+        deleteCourse(courseId);
+    };
+
+    const onUpdateCourse = async () => {
+        const saved = await client.updateCourse(course);
+        updateCourse(saved);
+    };
 
   return (
     <div id="wd-dashboard">
