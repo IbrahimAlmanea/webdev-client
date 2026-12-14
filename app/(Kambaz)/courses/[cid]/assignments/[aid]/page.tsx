@@ -1,14 +1,65 @@
+"use client";
+
 import Link from "next/link";
-import * as db from "../../../../database";
-export default async function AssignmentEditor({
+import { use, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import * as client from "../client";
+
+type Assignment = {
+  _id: string;
+  title?: string;
+  description?: string;
+  points?: number;
+  due?: string;
+  available?: string;
+  [key: string]: unknown;
+};
+
+export default function AssignmentEditor({
   params,
 }: {
   params: Promise<{ cid: string; aid: string }>;
 }) {
-  const { cid, aid } = await params;
-  const assignment = db.assignments.find((a) => a._id === aid);
+  const { cid, aid } = use(params);
+  const router = useRouter();
+  const editor = useRef<HTMLDivElement>(null);
+  const [assignment, setAssignment] = useState<Assignment | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    client.findAssignmentById(aid).then((data) => {
+      if (active) {
+        setAssignment(data);
+        setError(data ? "" : "Assignment not found.");
+      }
+    }).catch(() => {
+      if (active) setError("Unable to load assignment.");
+    });
+    return () => { active = false; };
+  }, [aid]);
+  const saveAssignment = async (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (!assignment || !editor.current) return;
+    const value = (id: string) => editor.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)?.value ?? "";
+    try {
+      await client.updateAssignment({
+        ...assignment,
+        title: value("wd-name"),
+        description: value("wd-description"),
+        points: Number(value("wd-points")),
+        due: value("wd-due-date"),
+        available: value("wd-available-from"),
+      }, aid);
+      router.push(`/courses/${cid}/assignments`);
+    } catch {
+      setError("Unable to save assignment.");
+    }
+  };
   return (
-    <div id="wd-assignments-editor">
+    // The ref reads the existing fields on save; the key initializes them after the API response.
+    <div id="wd-assignments-editor" ref={editor} key={assignment?._id ?? "loading"}>
+      {/* Report loading and save failures without discarding the editor. */}
+      {error && <p role="alert">{error}</p>}
       <div className="grid grid-cols-1">
         <label htmlFor="wd-name" className="mb-4">Assignment Name</label>
         <input 
@@ -26,6 +77,7 @@ export default async function AssignmentEditor({
         </textarea>
       </div>
 
+      {/* Date defaults are normalized for date inputs when the API returns timestamps. */}
       <div className="grid grid-cols-3 gap-4">
         <label 
           htmlFor="wd-points" 
@@ -128,7 +180,7 @@ export default async function AssignmentEditor({
             id="wd-due-date" 
             type="date" 
             className="assignment-editor-inputs mb-4"
-            defaultValue={assignment?.due}
+            defaultValue={assignment?.due?.slice(0, 10)}
           />
 
           <div className="grid grid-cols-2 gap-2">
@@ -139,14 +191,14 @@ export default async function AssignmentEditor({
               id="wd-available-from" 
               type="date" 
               className="assignment-editor-inputs" 
-              defaultValue={assignment?.available}
+              defaultValue={assignment?.available?.slice(0, 10)}
             />
 
             <input 
               id="wd-available-until" 
               type="date" 
               className="assignment-editor-inputs"
-              defaultValue={assignment?.due ?? undefined}
+              defaultValue={assignment?.due?.slice(0, 10) ?? undefined}
 
             />  
           </div>              
@@ -172,9 +224,11 @@ export default async function AssignmentEditor({
         
         {" "}
         
+        {/* The save handler persists the existing editable fields through the API. */}
         <Link 
           href={`/courses/${cid}/assignments`}
           id="wd-save" 
+          onClick={saveAssignment}
           className="bg-red-700 text-white rounded-lg no-underline px-6 py-3"
         >
           Save
