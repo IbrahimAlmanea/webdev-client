@@ -31,6 +31,7 @@ export default function Profile() {
   const signout = async () => {
     const user = await client.signout();
     if (!user) return;
+    setCurrentUser(null);
     router.push("/account/signin");
   };
 
@@ -45,34 +46,34 @@ export default function Profile() {
         onChange={(e) => setProfile({ ...profile, username: e.target.value })}
       />
       <input
-        value={profile.password}
+        value={profile.password ?? ""}
         onChange={(e) => setProfile({ ...profile, password: e.target.value })}
         type="password"
         className="wd-password mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
       <input 
-      value={profile.firstName}
+      value={profile.firstName ?? ""}
       onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
       
       id="wd-firstname"
       className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
       <input
-        value={profile.lastName}
+        value={profile.lastName ?? ""}
         onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
       
         id="wd-lastname"
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
       <input 
-      value={profile.email}
+      value={profile.email ?? ""}
       onChange={(e) => setProfile({ ...profile, email: e.target.value })}
       
       className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
       <select 
       value={profile.role}
-      onChange={(e) => setProfile({ ...profile, role: e.target.value })}
+      disabled
       
       className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       >
@@ -80,6 +81,7 @@ export default function Profile() {
         <option value="ADMIN">Admin</option>
         <option value="FACULTY">Faculty</option>
         <option value="STUDENT">Student</option>
+        <option value="TA">TA</option>
       </select>
 
       <button className="mb-2 block w-full rounded-md bg-blue-700 px-3 py-2 text-center text-white no-underline"

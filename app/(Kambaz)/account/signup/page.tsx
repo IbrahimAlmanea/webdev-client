@@ -9,11 +9,12 @@ import * as client from "../client";
 export default function Signup() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"STUDENT" | "FACULTY">("STUDENT");
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
   const signup = async () => {
-    let user = {username, password}
+    let user = {username, password, role}
     const current = await client.signup(user);
     setCurrentUser(current);
     router.push("/account/profile");
@@ -37,6 +38,16 @@ export default function Signup() {
         onChange={(e) => setPassword(e.target.value)}
         className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
+      <label htmlFor="wd-role">Role</label>
+      <select
+        id="wd-role"
+        value={role}
+        onChange={(e) => setRole(e.target.value as "STUDENT" | "FACULTY")}
+        className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
+      >
+        <option value="STUDENT">Student</option>
+        <option value="FACULTY">Faculty</option>
+      </select>
       <button 
         type="button" 
         onClick={signup} 

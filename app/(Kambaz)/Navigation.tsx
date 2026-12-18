@@ -6,6 +6,7 @@ import { LiaBookSolid, LiaCogSolid } from "react-icons/lia";
 import { FaInbox, FaRegCircleUser } from "react-icons/fa6";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAccountContext } from "./account/AccountContext";
 
 const LINKS = [
   { label: "Dashboard", path: "/dashboard", icon: AiOutlineDashboard },
@@ -18,6 +19,7 @@ const LINKS = [
 
 export default function KambazNavigation() {
   const pathname = usePathname() ?? "";
+  const { currentUser } = useAccountContext();
   const accountActive = pathname.includes("/account");
 
   return (
@@ -30,6 +32,9 @@ export default function KambazNavigation() {
         id="wd-neu-link"
         target="_blank"
         rel="noreferrer"
+        onClick={(event) => { if (!currentUser) event.preventDefault(); }}
+        aria-disabled={!currentUser}
+        tabIndex={currentUser ? undefined : -1}
         className="block bg-black py-3 text-center"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -65,6 +70,9 @@ export default function KambazNavigation() {
           <Link
             key={link.label}
             href={link.path}
+            onClick={(event) => { if (!currentUser) event.preventDefault(); }}
+            aria-disabled={!currentUser}
+            tabIndex={currentUser ? undefined : -1}
             id={`wd-${link.label.toLowerCase()}-link`}
             className={`block py-3 text-center text-sm no-underline ${
               active ? "bg-white text-red-600" : "bg-black text-white"

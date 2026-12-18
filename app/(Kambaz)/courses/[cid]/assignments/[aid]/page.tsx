@@ -4,6 +4,7 @@ import Link from "next/link";
 import { use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import * as client from "../client";
+import { useAccountContext } from "../../../../account/AccountContext";
 
 type Assignment = {
   _id: string;
@@ -22,6 +23,8 @@ export default function AssignmentEditor({
 }) {
   const { cid, aid } = use(params);
   const router = useRouter();
+  const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const editor = useRef<HTMLDivElement>(null);
   const [assignment, setAssignment] = useState<Assignment | null>(null);
   const [error, setError] = useState("");
@@ -39,7 +42,7 @@ export default function AssignmentEditor({
   }, [aid]);
   const saveAssignment = async (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    if (!assignment || !editor.current) return;
+    if (!isFaculty || !assignment || !editor.current) return;
     const value = (id: string) => editor.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)?.value ?? "";
     try {
       await client.updateAssignment({
@@ -55,6 +58,21 @@ export default function AssignmentEditor({
       setError("Unable to save assignment.");
     }
   };
+  // Non-faculty see assignment content without any editable fields or save controls.
+  if (!isFaculty) return (
+    <div id="wd-assignments-editor">
+      {/* Keep loading and error feedback visible in the read-only view. */}
+      {error ? <p role="alert">{error}</p> : !assignment ? <p>Loading assignment...</p> : (
+        <>
+          <h2 className="mb-4">{assignment.title}</h2>
+          <p className="mb-4 whitespace-pre-wrap">{assignment.description}</p>
+          <p>Points: {assignment.points ?? 100}</p>
+          <p>Due: {assignment.due?.slice(0, 10) || "Not specified"}</p>
+          <p>Available from: {assignment.available?.slice(0, 10) || "Not specified"}</p>
+        </>
+      )}
+    </div>
+  );
   return (
     // The ref reads the existing fields on save; the key initializes them after the API response.
     <div id="wd-assignments-editor" ref={editor} key={assignment?._id ?? "loading"}>

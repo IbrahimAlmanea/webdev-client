@@ -1,57 +1,58 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import CourseCard from "./CourseCard";
 import {
     emptyCourse,
-    useCoursesStore,
     type Course,
 } from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
 import * as client from "../courses/client";
+import { useEnrolledCourses } from "../courses/useEnrolledCourses";
 
 export default function Dashboard() {
-    const courses = useCoursesStore((state) => state.courses);
-    const setCourses = useCoursesStore((state) => state.setCourses);
-    const [course, setCourse] = useState<Course>(emptyCourse);
-    const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
     const { currentUser } = useAccountContext();
+    return <DashboardContent key={currentUser?._id ?? "signed-out"} />;
+}
 
-    const reload = async () => {
-        setCourses(await client.fetchAllCourses());
-        const mine = await client.findMyCourses();
-        setEnrolledIds(mine.map((item: Course) => item._id));
-    };
-
-    useEffect(() => {
-        const load = async () => {
-            setCourses(await client.fetchAllCourses());
-            const mine = await client.findMyCourses();
-            setEnrolledIds(mine.map((item: Course) => item._id));
-        };
-        void load();
-    }, [currentUser, setCourses]);
-
+function DashboardContent() {
+    const { currentUser } = useAccountContext();
+    const { courses, loading, error, refresh: reload } = useEnrolledCourses();
+    const [course, setCourse] = useState<Course>(emptyCourse);
+    const [actionError, setActionError] = useState(false);
 
     const onAddCourse = async () => {
-        await client.createCourse(course);
-        await reload();
+        try {
+            setActionError(false);
+            await client.createCourse(course);
+            await reload();
+        } catch { setActionError(true); }
     };
 
     const onUpdateCourse = async () => {
-        await client.updateCourse(course);
-        await reload();
+        try {
+            setActionError(false);
+            await client.updateCourse(course);
+            await reload();
+        } catch { setActionError(true); }
     };
 
     const onDeleteCourse = async (courseId: string) => {
-        await client.deleteCourse(courseId);
-        await reload();
+        try {
+            setActionError(false);
+            await client.deleteCourse(courseId);
+            await reload();
+        } catch { setActionError(true); }
     };
 
     return (
         <div id="wd-dashboard">
             <h1 id="wd-dashboard-title">Dashboard</h1>
+            <Link href="/catalog">Course Catalog</Link>
             <hr />
+            {actionError && <p role="alert">Could not update the course. Please try again.</p>}
+            {currentUser?.role === "FACULTY" && <>
             <h5 className="flex flex-wrap items-center gap-2">
                 New Course
                 <button
@@ -87,8 +88,14 @@ export default function Dashboard() {
                 id="wd-course-description"
             />
             <hr />
+            </>}
             <h2 id="wd-dashboard-published">Published Courses ({courses.length})</h2>
             <hr />
+            {!currentUser && <p>Sign in to see your courses.</p>}
+            {loading && <p>Loading courses...</p>}
+            {error && <p role="alert">Could not load your courses. Please try again.</p>}
+            {error && <button type="button" onClick={reload}>Retry</button>}
+            {currentUser && !loading && !error && courses.length === 0 && <p>No enrolled courses.</p>}
             <div
                 id="wd-dashboard-courses"
                 className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
@@ -97,7 +104,7 @@ export default function Dashboard() {
                     <CourseCard
                         key={c._id}
                         course={c}
-                        enrolledIds={enrolledIds}
+                        enrolledIds={courses.map((item) => item._id)}
                         onChange={reload}
                         onEdit={() => setCourse(c)}
                         onDelete={() => onDeleteCourse(c._id)}

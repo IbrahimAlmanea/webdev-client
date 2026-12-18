@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAccountContext } from "../../account/AccountContext";
 
 const LINKS = [
   { segment: "home", id: "wd-course-home-link", label: "Home" },
@@ -17,6 +18,7 @@ const LINKS = [
 
 export default function CourseNavigation({ cid }: { cid: string }) {
   const pathname = usePathname() ?? "";
+  const { currentUser } = useAccountContext();
   const inCourse = pathname.startsWith(`/courses/${cid}`);
 
   return (
@@ -31,6 +33,9 @@ export default function CourseNavigation({ cid }: { cid: string }) {
           <Link
             key={id}
             href={href}
+            onClick={(event) => { if (!currentUser) event.preventDefault(); }}
+            aria-disabled={!currentUser}
+            tabIndex={currentUser ? undefined : -1}
             id={id}
             className={
               active

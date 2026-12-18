@@ -1,45 +1,33 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { useCoursesStore } from "../../store/coursesStore";
-import * as client from "../client";
+import { useAccountContext } from "../../account/AccountContext";
+import { useEnrolledCourses } from "../useEnrolledCourses";
 
 export default function CoursesLayout({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const { currentUser } = useAccountContext();
+  if (!currentUser) return <p>Sign in to view this course.</p>;
+  return <EnrolledCourseLayout key={currentUser._id}>{children}</EnrolledCourseLayout>;
+}
+
+function EnrolledCourseLayout({ children }: { children: ReactNode }) {
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
-  const courses = useCoursesStore((state) => state.courses);
-  const setCourses = useCoursesStore((state) => state.setCourses);
+  const { courses, loading, error, refresh } = useEnrolledCourses();
   const course = courses.find((c) => c._id === courseId);
-  const [loadedCourseId, setLoadedCourseId] = useState<string>();
   const [showCourseNav, setShowCourseNav] = useState(true);
 
-  useEffect(() => {
-    if (course || !courseId || loadedCourseId === courseId) {
-      return;
-    }
-
-    let cancelled = false;
-    const loadCourses = async () => {
-      const allCourses = await client.fetchAllCourses();
-      if (!cancelled) {
-        setCourses(allCourses);
-        setLoadedCourseId(courseId);
-      }
-    };
-
-    void loadCourses();
-    return () => {
-      cancelled = true;
-    };
-  }, [course, courseId, loadedCourseId, setCourses]);
+  if (loading) return <p>Loading course...</p>;
+  if (error) return <div><p role="alert">Could not load your courses.</p><button type="button" onClick={refresh}>Retry</button></div>;
+  if (!course) return <p>This course is unavailable.</p>;
 
   return (
     <div id="wd-courses">

@@ -5,6 +5,7 @@ import GreenCheckmark from "./GreenCheckmark";
 import ModuleControlButtons from "./ModuleControlButtons";
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
 import * as client from "./client";
+import { useAccountContext } from "../../../account/AccountContext";
 
 export default function Module({
   module,
@@ -13,6 +14,7 @@ export default function Module({
   module: CourseModule;
   children?: ReactNode;
 }) {
+  const { currentUser } = useAccountContext();
   const updateModule = useModulesStore((state) => state.updateModule);
   const editModule = useModulesStore((state) => state.editModule);
 
@@ -25,7 +27,7 @@ export default function Module({
   return (
     <li className="wd-module mb-5 overflow-hidden border border-neutral-400 p-0 text-xl">
       <div className="wd-title flex items-center justify-between bg-neutral-200 p-3 ps-2">
-        {module.editing ? (
+        {currentUser?.role === "FACULTY" && module.editing ? (
           <form
             onSubmit={async (event) => {
               event.preventDefault();
@@ -61,7 +63,7 @@ export default function Module({
         )}
         <div className="flex items-center gap-3">
           <GreenCheckmark />
-          <ModuleControlButtons module={module} />
+          {currentUser?.role === "FACULTY" && <ModuleControlButtons module={module} />}
         </div>
       </div>
       <ul className="wd-lessons m-0 list-none p-0">{children}</ul>
